@@ -1,5 +1,6 @@
 add_library(drivers STATIC
     drivers.c
+    oled_sh1107.c
 )
 
 target_include_directories(drivers PUBLIC
@@ -8,4 +9,5 @@ target_include_directories(drivers PUBLIC
 
 target_link_libraries(drivers
     pico_stdlib
+    hardware_spi
 )

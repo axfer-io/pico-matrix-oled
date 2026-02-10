@@ -1,35 +1,13 @@
-# Pico C/C++ Firmware Template
+# Pico C Firmware to control a OLED display with a MATRIX pattern
 
 Embedded systems · Control · Debugging ⚙️  
 I/O 🔌, firmware 🔧, and systems that actually run 🚀
 
 ---
 
-## Overview
-
-This repository provides a **clean, reproducible template** for embedded firmware projects using the Raspberry Pi Pico SDK.
-
-It is designed for:
-- low-level C/C++ development
-- deterministic builds
-- on-target debugging
-- minimal magic
-
----
-
-## Requirements
-
-- Raspberry Pi Pico SDK (`PICO_SDK_PATH` exported)
-- CMake ≥ 3.13
-- Ninja
-- ARM GCC toolchain
-- `pico-tools` installed at `~/pico/tools` (for flashing & OpenOCD)
-
-
 ## Supported Targets
 
-- RP2040 (Pico / Pico W)
-- RP2350 (Pico 2 / Pico 2 W)
+- RP2350 (Pico 2)
 
 ---
 
@@ -43,53 +21,36 @@ It is designed for:
 
 ---
 
-## Project Structure
+## OLED Config (SH1107 SPI)
 
-```text
-.
-├── src/            # Application code
-├── lib/            # Drivers / utilities
-├── build/          # Generated build directories
-├── CMakeLists.txt
-├── CMakePresets.json
-└── README.md
+OLED pins and panel quirks are centralized in:
+`lib/drivers/oled_sh1107_config.h`
+
+Common knobs:
+- `OLED_PIN_MOSI`, `OLED_PIN_SCK`, `OLED_PIN_CS`, `OLED_PIN_DC`, `OLED_PIN_RST`
+- `OLED_COL_OFFSET` (panel-specific column shift)
+- `OLED_ROTATE_180` (flip orientation)
+- `OLED_WIDTH` / `OLED_HEIGHT` (panel geometry)
+
+Compile-time checks enforce:
+- `OLED_WIDTH` and `OLED_HEIGHT` must be `64` or `128`
+- `OLED_COL_OFFSET` must be `0..63`
+
+Example (64x128 tall panel):
+```c
+#define OLED_WIDTH 64
+#define OLED_HEIGHT 128
+#define OLED_ROTATE_180 1
+#define OLED_COL_OFFSET 32
 ```
 
----
-
-## Build Flow
-
-Presets define the board and build type.  
-You configure once, then live in `cmake --build`.
-
-### First-time configure
-```bash
-cmake --preset pico2w-debug
+Example (128x64 wide panel):
+```c
+#define OLED_WIDTH 128
+#define OLED_HEIGHT 64
+#define OLED_ROTATE_180 0
+#define OLED_COL_OFFSET 0
 ```
-
-### Incremental build
-```bash
-cmake --build --preset build-pico2w-debug
-```
-
-### Build + flash
-```bash
-cmake --build --preset flash-pico2w-debug
-```
-
----
-
-## Debugging
-
-1. Start OpenOCD
-2. Attach GDB / DAP
-3. Set breakpoints and inspect registers / memory
-
-OpenOCD is expected to run on port `:3333` (SWD).
-
-Designed to work cleanly with:
-- gdb-multiarch
-- Neovim + nvim-dap
 
 ---
 
